@@ -1,0 +1,43 @@
+
+from pathlib import Path
+
+DOCS = Path("docs")
+
+CHANNELS = {
+    "superrtl": {
+        "name": "SuperRTL",
+        "source": "https://www.2ix2.com/super-rtl-live/",
+    },
+    "rtlup": {
+        "name": "RTLup",
+        "source": "https://www.2ix2.com/rtlup/",
+    },
+    "voxup": {
+        "name": "VOXup",
+        "source": "https://www.2ix2.com/voxup/",
+    },
+    "dmax": {
+        "name": "DMAX",
+        "source": "https://www.2ix2.com/dmax/",
+    },
+    "prosiebenmaxx": {
+        "name": "Pro7Maxx",
+        "source": "https://www.2ix2.com/prosieben-maxx-tv/",
+    },
+    "tele5": {
+        "name": "TELE5",
+        "source": "https://www.2ix2.com/tele-5/",
+    },
+    "disney": {
+        "name": "DisneyTV",
+        "source": "https://www.2ix2.com/disney-channel/",
+    },
+    "kabeleinsdoku": {
+        "name": "KabelEinsDoku",
+        "source": "https://www.2ix2.com/kabel-1-doku/",
+    },
+    "tlc": {
+        "name": "TLC",
+        "source": "https://www.2ix2.com/tlc/",
+    },
+}
