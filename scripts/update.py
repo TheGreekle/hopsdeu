@@ -1,43 +1,85 @@
 
-from pathlib import Path
-
-DOCS = Path("docs")
-
-CHANNELS = {
-    "superrtl": "SuperRTL",
-    "rtlup": "RTLup",
-    "voxup": "VOXup",
-    "dmax": "DMAX",
-    "prosiebenmaxx": "Pro7Maxx",
-    "tele5": "TELE5",
-    "disney": "DisneyTV",
-    "kabeleinsdoku": "KabelEinsDoku",
-    "tlc": "TLC",
-}
-
-# Hier kommen später ausdrücklich freigegebene
-# Stream-Adressen hinein.
-STREAMS = {
-    # "superrtl": "https://example.com/stream.m3u8",
-}
+from config import DOCS, CHANNELS
+from scraper import fetch_page, extract_metadata
 
 DOCS.mkdir(exist_ok=True)
 
-for channel, name in CHANNELS.items():
-    stream_url = STREAMS.get(channel)
+
+def get_authorized_stream(channel, settings):
+    """
+    Schnittstelle für einen späteren,
+    autorisierten Stream-Provider.
+
+    Ohne freigegebenen Provider wird nichts geändert.
+    """
+
+    return None
+
+
+def save_stream(channel, name, stream_url):
+    """
+    Speichert eine einzelne Stream-Adresse.
+    """
 
     if not stream_url:
-        print(f"{name}: Noch keine Stream-Adresse hinterlegt.")
-        continue
+        return False
 
-    content = (
-        "#EXTM3U\n"
-        f"#EXTINF:-1,{name}\n"
-        f"{stream_url}\n"
+    if not stream_url.startswith("https://"):
+        return False
+
+    output = DOCS / f"{channel}.m3u8"
+
+    output.write_text(
+        stream_url + "\n",
+        encoding="utf-8",
     )
 
-    output = DOCS / f"{channel}.m3u"
-    output.write_text(content, encoding="utf-8")
-    print(f"{name}: M3U-Datei erstellt.")
+    print(f"{name}: Datei aktualisiert.")
 
-print("Verarbeitung abgeschlossen.")
+    return True
+
+
+def main():
+
+    print("IPTV-Aktualisierung gestartet.")
+
+    for channel, settings in CHANNELS.items():
+
+        name = settings["name"]
+        source = settings["source"]
+
+        print(f"\nPrüfe {name} ...")
+
+        try:
+            html = fetch_page(source)
+            metadata = extract_metadata(html)
+
+            print(f"Webseite erreichbar: {name}")
+            print(f"Seitentitel: {metadata['title']}")
+
+            stream_url = get_authorized_stream(
+                channel,
+                settings,
+            )
+
+            if not stream_url:
+                print(
+                    f"{name}: Keine autorisierte "
+                    "Stream-Adresse verfügbar."
+                )
+                continue
+
+            save_stream(
+                channel,
+                name,
+                stream_url,
+            )
+
+        except Exception as error:
+            print(f"{name}: Fehler: {error}")
+
+    print("\nVerarbeitung abgeschlossen.")
+
+
+if __name__ == "__main__":
+    main()
