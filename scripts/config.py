@@ -1,15 +1,12 @@
 
 from pathlib import Path
 
-# GitHub-Konfiguration
+DOCS = Path("docs")
+
 GITHUB_USER = "TheGreekle"
 GITHUB_REPO = "hopsdeu"
 GITHUB_BRANCH = "main"
 
-# Speicherort
-DOCS = Path("docs")
-
-# Fernsehsender und Quellseiten
 CHANNELS = {
     "superrtl": {
         "name": "SuperRTL",
