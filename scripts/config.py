@@ -1,8 +1,15 @@
 
 from pathlib import Path
 
+# GitHub-Konfiguration
+GITHUB_USER = "DEIN-USERNAME"
+GITHUB_REPO = "hopsdeu"
+GITHUB_BRANCH = "main"
+
+# Speicherort
 DOCS = Path("docs")
 
+# Fernsehsender und Quellseiten
 CHANNELS = {
     "superrtl": {
         "name": "SuperRTL",
@@ -41,3 +48,11 @@ CHANNELS = {
         "source": "https://www.2ix2.com/tlc/",
     },
 }
+
+
+def get_raw_url(channel):
+    return (
+        f"https://raw.githubusercontent.com/"
+        f"{GITHUB_USER}/{GITHUB_REPO}/"
+        f"{GITHUB_BRANCH}/docs/{channel}.m3u8"
+    )
