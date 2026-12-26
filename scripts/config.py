@@ -2,7 +2,7 @@
 from pathlib import Path
 
 # GitHub-Konfiguration
-GITHUB_USER = "DEIN-USERNAME"
+GITHUB_USER = "TheGreekle"
 GITHUB_REPO = "hopsdeu"
 GITHUB_BRANCH = "main"
 
