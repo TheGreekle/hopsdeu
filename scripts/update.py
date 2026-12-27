@@ -94,12 +94,10 @@ def save_stream(channel, name, url):
 
     DOCS.mkdir(exist_ok=True)
 
-    output = DOCS / f"{channel}.m3u8"
+    output = DOCS / f"{channel}"
 
     playlist = (
-        "#EXTM3U\n"
-        f"#EXTINF:-1,{name}\n"
-        f"{url}\n"
+        f"{url}"
     )
     
     output.write_text(
