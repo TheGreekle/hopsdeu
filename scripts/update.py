@@ -1,6 +1,5 @@
-
 from pathlib import Path
-from urllib.parse import urlparse, urljoin
+from urllib.parse import urlparse
 import re
 import requests
 
@@ -61,106 +60,30 @@ def validate_stream(url):
     )
 
 
-def download_playlist(url):
-    """
-    Lädt den tatsächlichen M3U8-Inhalt herunter.
-    Berücksichtigt automatische HTTP-Weiterleitungen.
-    """
-
-    try:
-        response = SESSION.get(
-            url,
-            timeout=30,
-        )
-
-        response.raise_for_status()
-
-        content = response.text.strip()
-
-        if not content.startswith("#EXTM3U"):
-            print("Ungültiger M3U8-Inhalt.")
-            return None, None
-
-        # Tatsächliche URL nach Weiterleitungen
-        final_url = response.url
-
-        return content, final_url
-
-    except requests.RequestException as error:
-        print(f"Fehler beim Laden der Playlist: {error}")
-        return None, None
-
-
-def complete_uris(content, base_url):
-    """
-    Ergänzt relative URIs innerhalb der M3U8-Datei.
-
-    Unterstützt:
-    - URI="index_1.m3u8"
-    - index_0.m3u8
-    - absolute URLs (bleiben unverändert)
-    """
-
-    base = base_url
-
-    def replace_attribute(match):
-        uri = match.group(1)
-
-        if uri.startswith(("http://", "https://", "data:")):
-            return match.group(0)
-
-        absolute_uri = urljoin(base, uri)
-
-        return f'URI="{absolute_uri}"'
-
-    # URI-Attribute in EXT-X-Tags
-    content = re.sub(
-        r'URI="([^"]+)"',
-        replace_attribute,
-        content,
-    )
-
-    # Einzelne Playlist-Zeilen
-    lines = []
-
-    for line in content.splitlines():
-
-        stripped = line.strip()
-
-        if stripped and not stripped.startswith("#"):
-
-            if not stripped.startswith(
-                ("http://", "https://", "data:")
-            ):
-                stripped = urljoin(base, stripped)
-
-            line = stripped
-
-        lines.append(line)
-
-    return "\n".join(lines) + "\n"
-
-
 def save_stream(channel, name, url):
     """
-    Lädt die Playlist herunter, vervollständigt
-    relative URIs und speichert den Inhalt.
+    Speichert die abgegriffene M3U8-URL direkt.
+
+    Die erzeugte Playlist enthält ausschließlich:
+    - #EXTM3U
+    - #EXT-X-VERSION
+    - #EXT-X-STREAM-INF
+    - die abgegriffene M3U8-Adresse
     """
 
     if not validate_stream(url):
         print(f"{name}: Ungültige Adresse.")
         return False
 
-    print(f"{name}: Lade Playlist ...")
+    print(f"{name}: Speichere M3U8-Adresse ...")
 
-    content, final_url = download_playlist(url)
-
-    if not content:
-        print(f"{name}: Playlist konnte nicht geladen werden.")
-        return False
-
-    # Relative URLs vervollständigen
-    content = complete_uris(content, final_url)
+    # Minimale M3U8-Master-Playlist
+    content = (
+        "#EXTM3U\n"
+        "#EXT-X-VERSION:3\n"
+        "#EXT-X-STREAM-INF:BANDWIDTH=8000000\n"
+        f"{url}\n"
+    )
 
     DOCS.mkdir(exist_ok=True)
 
@@ -171,7 +94,7 @@ def save_stream(channel, name, url):
         encoding="utf-8",
     )
 
-    print(f"{name}: Playlist erfolgreich aktualisiert.")
+    print(f"{name}: M3U8 erfolgreich aktualisiert.")
 
     return True
 
