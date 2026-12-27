@@ -98,6 +98,7 @@ def save_stream(channel, name, url):
 
     playlist = (
         "#EXTM3U\n"
+        "#EXTINF:-1,\n"
         f"{url}\n"
     )
     
