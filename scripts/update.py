@@ -60,28 +60,84 @@ def validate_stream(url):
     )
 
 
+def extract_playlist_info(url):
+    """
+    Lädt die abgegriffene M3U8-Datei und liest
+    ausschließlich VERSION und STREAM-INF aus.
+
+    Die abgegriffene URL bleibt unverändert.
+    """
+
+    try:
+        response = SESSION.get(
+            url,
+            timeout=30,
+        )
+        response.raise_for_status()
+
+        lines = response.text.splitlines()
+
+        if not lines or lines[0].strip() != "#EXTM3U":
+            print("Ungültiger M3U8-Inhalt.")
+            return None
+
+        version = None
+        stream_info = None
+
+        for line in lines:
+
+            line = line.strip()
+
+            if line.startswith("#EXT-X-VERSION:"):
+                version = line
+
+            elif line.startswith("#EXT-X-STREAM-INF:"):
+                stream_info = line
+                break
+
+        if not stream_info:
+            print("Kein EXT-X-STREAM-INF gefunden.")
+            return None
+
+        if not version:
+            print("Keine EXT-X-VERSION gefunden.")
+            return None
+
+        return version, stream_info
+
+    except requests.RequestException as error:
+        print(f"Fehler beim Laden der Playlist: {error}")
+        return None
+
+
 def save_stream(channel, name, url):
     """
-    Speichert die abgegriffene M3U8-URL direkt.
+    Speichert eine reduzierte M3U8-Master-Playlist.
 
-    Die erzeugte Playlist enthält ausschließlich:
-    - #EXTM3U
-    - #EXT-X-VERSION
-    - #EXT-X-STREAM-INF
-    - die abgegriffene M3U8-Adresse
+    Übernommen werden:
+    - EXT-X-VERSION aus der Originaldatei
+    - EXT-X-STREAM-INF aus der Originaldatei
+    - die ursprünglich abgegriffene M3U8-URL
     """
 
     if not validate_stream(url):
         print(f"{name}: Ungültige Adresse.")
         return False
 
-    print(f"{name}: Speichere M3U8-Adresse ...")
+    print(f"{name}: Lese Playlist-Informationen ...")
 
-    # Minimale M3U8-Master-Playlist
+    playlist_info = extract_playlist_info(url)
+
+    if not playlist_info:
+        print(f"{name}: Playlist-Informationen konnten nicht gelesen werden.")
+        return False
+
+    version, stream_info = playlist_info
+
     content = (
         "#EXTM3U\n"
-        "#EXT-X-VERSION:3\n"
-        "#EXT-X-STREAM-INF:BANDWIDTH=8000000\n"
+        f"{version}\n"
+        f"{stream_info}\n"
         f"{url}\n"
     )
 
