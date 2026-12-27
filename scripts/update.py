@@ -102,7 +102,6 @@ def save_stream(channel, name, url):
     
     output.write_text(
         playlist,
-        encoding="utf-8",
     )
 
     print(f"{name}: Datei aktualisiert.")
