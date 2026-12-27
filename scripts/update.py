@@ -1,18 +1,54 @@
 
 from pathlib import Path
 from urllib.parse import urlparse
+import re
 import requests
 
 from config import CHANNELS, DOCS
 
 
 HEADERS = {
-    "User-Agent": "IPTVUpdater/1.0"
+    "User-Agent": "Mozilla/5.0 (compatible; IPTVUpdater/1.0)"
 }
+
+SESSION = requests.Session()
+SESSION.headers.update(HEADERS)
+
+
+def find_stream(source):
+    """
+    Ruft eine Quellseite ab und sucht nach
+    einer vollständigen M3U8-Adresse.
+    """
+
+    try:
+        response = SESSION.get(
+            source,
+            timeout=30,
+        )
+        response.raise_for_status()
+
+        html = response.text
+
+        matches = re.findall(
+            r'https://[^"\'\s<>]+?\.m3u8(?:\?[^"\'\s<>]*)?',
+            html,
+            re.IGNORECASE,
+        )
+
+        if not matches:
+            return None
+
+        # Ersten Treffer verwenden
+        return matches[0]
+
+    except requests.RequestException as error:
+        print(f"Fehler beim Abrufen: {error}")
+        return None
 
 
 def validate_stream(url):
-    """Prüft eine vollständige HTTPS-M3U8-Adresse."""
+    """Prüft das Format der Adresse."""
 
     if not url:
         return False
@@ -27,12 +63,11 @@ def validate_stream(url):
 
 
 def check_stream(url):
-    """Prüft, ob die Adresse erreichbar ist."""
+    """Prüft die Erreichbarkeit."""
 
     try:
-        response = requests.get(
+        response = SESSION.get(
             url,
-            headers=HEADERS,
             timeout=20,
             stream=True,
         )
@@ -47,20 +82,24 @@ def check_stream(url):
 
 
 def save_stream(channel, name, url):
-    """Speichert eine gültige Stream-Adresse."""
+    """Speichert die gefundene Adresse."""
 
     if not validate_stream(url):
         print(f"{name}: Ungültige Adresse.")
         return False
 
     if not check_stream(url):
-        print(f"{name}: Adresse nicht erreichbar.")
+        print(f"{name}: Stream nicht erreichbar.")
         return False
 
     DOCS.mkdir(exist_ok=True)
 
     output = DOCS / f"{channel}.m3u8"
-    output.write_text(url + "\n", encoding="utf-8")
+
+    output.write_text(
+        url + "\n",
+        encoding="utf-8",
+    )
 
     print(f"{name}: Datei aktualisiert.")
     return True
@@ -75,14 +114,19 @@ def main():
     for channel, settings in CHANNELS.items():
 
         name = settings["name"]
+        source = settings["source"]
 
         print(f"Prüfe {name} ...")
 
-        # Hier wird die autorisierte Quelle
-        # über eine dafür vorgesehene Schnittstelle
-        # abgefragt.
+        url = find_stream(source)
 
-        print(f"{name}: Noch keine Quelle angebunden.")
+        if not url:
+            print(f"{name}: Keine M3U8-Adresse gefunden.")
+            continue
+
+        print(f"{name}: M3U8-Adresse gefunden.")
+
+        save_stream(channel, name, url)
 
     print("\nVerarbeitung abgeschlossen.")
 
