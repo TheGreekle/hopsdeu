@@ -98,7 +98,6 @@ def save_stream(channel, name, url):
 
     playlist = (
         "#EXTM3U\n"
-        "#EXT-X-VERSION:3\n"
         f"{url}\n"
     )
     
