@@ -6,14 +6,13 @@ import requests
 from config import CHANNELS, DOCS
 
 
-# Hier später autorisierte Stream-Adressen hinterlegen.
-STREAMS = {
-    # "kabeleinsdoku": "https://example.com/stream.m3u8",
+HEADERS = {
+    "User-Agent": "IPTVUpdater/1.0"
 }
 
 
 def validate_stream(url):
-    """Prüft das Format einer Stream-Adresse."""
+    """Prüft eine vollständige HTTPS-M3U8-Adresse."""
 
     if not url:
         return False
@@ -33,7 +32,7 @@ def check_stream(url):
     try:
         response = requests.get(
             url,
-            headers={"User-Agent": "IPTVUpdater/1.0"},
+            headers=HEADERS,
             timeout=20,
             stream=True,
         )
@@ -48,20 +47,19 @@ def check_stream(url):
 
 
 def save_stream(channel, name, url):
-    """Speichert ausschließlich die reine Stream-Adresse."""
+    """Speichert eine gültige Stream-Adresse."""
 
     if not validate_stream(url):
         print(f"{name}: Ungültige Adresse.")
         return False
 
     if not check_stream(url):
-        print(f"{name}: Stream nicht erreichbar.")
+        print(f"{name}: Adresse nicht erreichbar.")
         return False
 
     DOCS.mkdir(exist_ok=True)
 
     output = DOCS / f"{channel}.m3u8"
-
     output.write_text(url + "\n", encoding="utf-8")
 
     print(f"{name}: Datei aktualisiert.")
@@ -77,15 +75,14 @@ def main():
     for channel, settings in CHANNELS.items():
 
         name = settings["name"]
-        url = STREAMS.get(channel)
 
         print(f"Prüfe {name} ...")
 
-        if not url:
-            print(f"{name}: Keine Adresse konfiguriert.")
-            continue
+        # Hier wird die autorisierte Quelle
+        # über eine dafür vorgesehene Schnittstelle
+        # abgefragt.
 
-        save_stream(channel, name, url)
+        print(f"{name}: Noch keine Quelle angebunden.")
 
     print("\nVerarbeitung abgeschlossen.")
 
