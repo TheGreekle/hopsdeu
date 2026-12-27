@@ -51,5 +51,5 @@ def get_raw_url(channel):
     return (
         f"https://raw.githubusercontent.com/"
         f"{GITHUB_USER}/{GITHUB_REPO}/"
-        f"{GITHUB_BRANCH}/docs/{channel}.m3u8"
+        f"{GITHUB_BRANCH}/docs/{channel}"
     )
