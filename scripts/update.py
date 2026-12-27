@@ -96,8 +96,14 @@ def save_stream(channel, name, url):
 
     output = DOCS / f"{channel}.m3u8"
 
+    playlist = (
+        "#EXTM3U\n"
+        "#EXT-X-VERSION:3\n"
+        f"{url}\n"
+    )
+    
     output.write_text(
-        url + "\n",
+        playlist,
         encoding="utf-8",
     )
 
