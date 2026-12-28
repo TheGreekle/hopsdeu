@@ -137,7 +137,7 @@ def save_stream(channel, name, url):
     content = (
         "#EXTM3U\n"
         f"{version}\n"
-        "#EXT-X-STREAM-INF\n"
+        "#EXT-X-STREAM-INF:\n"
         f"{url}\n"
     )
 
