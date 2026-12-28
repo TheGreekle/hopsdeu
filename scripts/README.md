@@ -1,5 +1,6 @@
 Skripte für die automatische M3U-Verarbeitung.
 
+__________
 
 Für weitere CHANNELS einfach erweitern: 
 
@@ -14,7 +15,6 @@ CHANNELS = {
     },
     
 }
-
 
 
 __________
