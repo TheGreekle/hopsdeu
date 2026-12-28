@@ -40,6 +40,10 @@ CHANNELS = {
         "name": "KabelEinsDoku",
         "source": "https://www.2ix2.com/kabel-1-doku/",
     },
+    "kabeleinsbaby": {
+        "name": "KabelEins",
+        "source": "https://www.2ix2.com/kabel-1/",
+    },
     "tlc": {
         "name": "TLC",
         "source": "https://www.2ix2.com/tlc/",
