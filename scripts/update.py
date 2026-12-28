@@ -112,6 +112,7 @@ def save_stream(channel, name, url):
         "#EXTM3U\n"
         f"{version + chr(10) if version else ''}"
         "#EXT-X-STREAM-INF:\n"
+        "#EXTINF:0\n"
         f"{url}\n"
     )
 
