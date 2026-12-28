@@ -1,1 +1,1 @@
-Hier werden die generierten M3U-Dateien veröffentlicht.
+Hier werden M3Us gesammelt.
