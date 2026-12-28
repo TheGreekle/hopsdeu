@@ -111,7 +111,7 @@ def save_stream(channel, name, url):
     content = (
         "#EXTM3U\n"
         f"{version + chr(10) if version else ''}\n"
-        "#EXT-X-STREAM-INF:BANDWIDTH=493761\n"
+        "#EXT-X-STREAM-INF:BANDWIDTH=329174\n"
         f"{url}\n"
     )
 
