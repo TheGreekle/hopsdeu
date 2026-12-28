@@ -2,7 +2,7 @@ Skripte für die automatische M3U-Verarbeitung.
 
 __________
 
-Für weitere CHANNELS einfach erweitern: 
+Für weitere CHANNELS einfach in config.py erweitern: 
 
 CHANNELS = {
 
@@ -15,6 +15,21 @@ CHANNELS = {
     },
     
 }
+
+__________
+
+Dies in config.py dient nur zur manuellen Playlist-Erstellen und hat hier keine Funktion: 
+
+def get_raw_url(channel):
+
+    return (
+        f"https://raw.githubusercontent.com/"
+        
+        f"{GITHUB_USER}/{GITHUB_REPO}/"
+        
+        f"{GITHUB_BRANCH}/docs/{channel}.m3u8"
+        
+    )
 
 
 __________
