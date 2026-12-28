@@ -1,14 +1,20 @@
 Skripte für die automatische M3U-Verarbeitung.
 
 
-Für weiter CHANNELs einfach erweitern: 
+Für weitere CHANNELS einfach erweitern: 
 
 CHANNELS = {
-    "sender": {
+
+    "senderdef": {
+    
         "name": "sendername",
-        "source": "hrtps://…",
+        
+        "source": "https://…",
+        
     },
+    
 }
+
 
 
 __________
@@ -50,5 +56,6 @@ def extract_metadata(html):
         "title": title,
         "html_length": len(html),
     }
+    
 __________
 —————————-
