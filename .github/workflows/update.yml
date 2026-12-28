@@ -1,4 +1,4 @@
-name: IPTV Update
+name: m3u8Update
 
 on:
   schedule:
