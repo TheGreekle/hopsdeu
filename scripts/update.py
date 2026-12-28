@@ -1,3 +1,4 @@
+
 from pathlib import Path
 from urllib.parse import urlparse
 import re
@@ -62,10 +63,10 @@ def validate_stream(url):
 
 def extract_playlist_info(url):
     """
-    Lädt die abgegriffene M3U8-Datei und liest
-    ausschließlich VERSION und STREAM-INF aus.
+    Sucht ausschließlich nach EXT-X-VERSION.
 
-    Die abgegriffene URL bleibt unverändert.
+    Fehlt VERSION, wird None zurückgegeben.
+    Das Fehlen führt nicht zum Abbruch.
     """
 
     try:
@@ -75,49 +76,28 @@ def extract_playlist_info(url):
         )
         response.raise_for_status()
 
-        lines = response.text.splitlines()
-
-        if not lines or lines[0].strip() != "#EXTM3U":
-            print("Ungültiger M3U8-Inhalt.")
-            return None
-
-        version = None
-        stream_info = None
-
-        for line in lines:
+        for line in response.text.splitlines():
 
             line = line.strip()
 
             if line.startswith("#EXT-X-VERSION:"):
-                version = line
+                return line
 
-            elif line.startswith("#EXT-X-STREAM-INF:"):
-                stream_info = line
-                break
-
-        if not stream_info:
-            print("Kein EXT-X-STREAM-INF gefunden.")
-            return None
-
-        if not version:
-            print("Keine EXT-X-VERSION gefunden.")
-            return None
-
-        return version, stream_info
+        print("Keine EXT-X-VERSION gefunden. Fahre ohne VERSION fort.")
+        return None
 
     except requests.RequestException as error:
-        print(f"Fehler beim Laden der Playlist: {error}")
+        print(f"Playlist konnte nicht geladen werden: {error}")
         return None
 
 
 def save_stream(channel, name, url):
     """
-    Speichert eine reduzierte M3U8-Master-Playlist.
+    Speichert eine reduzierte M3U8-Playlist.
 
-    Übernommen werden:
-    - EXT-X-VERSION aus der Originaldatei
-    - EXT-X-STREAM-INF aus der Originaldatei
-    - die ursprünglich abgegriffene M3U8-URL
+    EXT-X-VERSION wird übernommen, wenn vorhanden.
+    EXT-X-STREAM-INF wird immer textlich eingefügt.
+    Die ursprüngliche M3U8-URL bleibt unverändert.
     """
 
     if not validate_stream(url):
@@ -126,17 +106,11 @@ def save_stream(channel, name, url):
 
     print(f"{name}: Lese Playlist-Informationen ...")
 
-    playlist_info = extract_playlist_info(url)
-
-    if not playlist_info:
-        print(f"{name}: Playlist-Informationen konnten nicht gelesen werden.")
-        return False
-
-    version, stream_info = playlist_info
+    version = extract_playlist_info(url)
 
     content = (
         "#EXTM3U\n"
-        f"{version}\n"
+        f"{version + chr(10) if version else ''}"
         "#EXT-X-STREAM-INF:\n"
         f"{url}\n"
     )
