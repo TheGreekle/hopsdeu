@@ -1,6 +1,19 @@
 Skripte für die automatische M3U-Verarbeitung.
 
 
+Für weiter CHANNELs einfach erweitern: 
+
+CHANNELS = {
+    "sender": {
+        "name": "sendername",
+        "source": "hrtps://…",
+    },
+}
+
+
+__________
+——————————
+
 scraper.py
 
 import requests
@@ -37,3 +50,5 @@ def extract_metadata(html):
         "title": title,
         "html_length": len(html),
     }
+__________
+—————————-
