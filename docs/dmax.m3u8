@@ -1,5 +1,4 @@
 #EXTM3U
 #EXT-X-VERSION:3
-#EXT-X-ALLOW-CACHE:YES
 #EXT-X-TARGETDURATION:2
 https://s1.hopslan.com/stream/11/index.m3u8
