@@ -1,3 +1,3 @@
 #EXTM3U
-#EXT-X-STREAM-INF:
+#EXT-X-STREAM-INF:BANDWIDTH=1234567
 https://s1.hopslan.com/stream/11/index.m3u8
