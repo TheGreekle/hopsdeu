@@ -120,10 +120,17 @@ def save_stream(channel, name, url):
 
         # Prüfen, ob die Playlist verschachtelte M3U8 enthält.
         has_nested_m3u8 = any(
+            urlparse(line.strip()).path.lower().endswith(".m3u8")
+            for line in lines
+            if line.strip() and not line.strip().startswith("#")
+        )
+        """
+        has_nested_m3u8 = any(
             ".m3u8" in line.lower()
             and not line.strip().startswith("#")
             for line in lines
         )
+        """
 
         if has_nested_m3u8:
 
