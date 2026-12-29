@@ -137,6 +137,24 @@ def save_stream(channel, name, url):
             print(f"{name}: Verschachtelte M3U8 erkannt.")
 
             updated_lines = []
+            
+            for line in lines:
+                
+                stripped = line.strip()
+                
+                if (
+                    stripped
+                    and not stripped.startswith("#")
+                    and urlparse(stripped).path.lower().endswith(".m3u8")
+                ):
+                    updated_lines.append(url)
+                
+                else:
+                    updated_lines.append(line)
+                    
+                    content = "\n".join(updated_lines)
+            """
+            updated_lines = []
 
             for line in lines:
 
@@ -152,6 +170,7 @@ def save_stream(channel, name, url):
                     updated_lines.append(line)
 
             content = "\n".join(updated_lines)
+            """
 
         else:
 
