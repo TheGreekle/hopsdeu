@@ -93,12 +93,104 @@ def extract_playlist_info(url):
 
 def save_stream(channel, name, url):
     """
+    Bei TS-Playlists:
+        Bisheriges Verhalten beibehalten.
+
+    Bei verschachtelten M3U8-Playlists:
+        Vollständigen Inhalt übernehmen und eigenständige
+        M3U8-Zeilen durch die abgegriffene URL ersetzen.
+    """
+
+    if not validate_stream(url):
+        print(f"{name}: Ungültige Adresse.")
+        return False
+
+    print(f"{name}: Lese Playlist ...")
+
+    try:
+        response = SESSION.get(
+            url,
+            timeout=30,
+        )
+        response.raise_for_status()
+
+        lines = response.text.splitlines()
+
+        # Prüfen, ob die Playlist verschachtelte M3U8 enthält.
+        has_nested_m3u8 = any(
+            ".m3u8" in line.lower()
+            and not line.strip().startswith("#")
+            for line in lines
+        )
+
+        if has_nested_m3u8:
+
+            print(f"{name}: Verschachtelte M3U8 erkannt.")
+
+            updated_lines = []
+
+            for line in lines:
+
+                stripped = line.strip()
+
+                if (
+                    ".m3u8" in stripped.lower()
+                    and not stripped.startswith("#")
+                ):
+                    updated_lines.append(url)
+
+                else:
+                    updated_lines.append(line)
+
+            content = "\n".join(updated_lines)
+
+        else:
+
+            print(f"{name}: TS-Playlist erkannt. Verwende bisheriges Format.")
+
+            version = None
+
+            for line in lines:
+
+                line = line.strip()
+
+                if line.startswith("#EXT-X-VERSION:"):
+                    version = line
+                    break
+
+            content = (
+                "#EXTM3U\n"
+                f"{version + chr(10) if version else ''}"
+                "#EXT-X-STREAM-INF:BANDWIDTH=1234567\n"
+                f"{url}"
+            )
+
+        DOCS.mkdir(exist_ok=True)
+
+        output = DOCS / f"{channel}.m3u8"
+
+        output.write_text(
+            content + "\n",
+            encoding="utf-8",
+        )
+
+        print(f"{name}: M3U8 erfolgreich aktualisiert.")
+
+        return True
+
+    except requests.RequestException as error:
+        print(f"{name}: Playlist konnte nicht geladen werden: {error}")
+        return False
+
+"""
+def save_stream(channel, name, url):
+    ""
     Speichert eine reduzierte M3U8-Playlist.
 
     EXT-X-VERSION wird übernommen, wenn vorhanden.
     EXT-X-STREAM-INF wird immer textlich eingefügt.
     Die ursprüngliche M3U8-URL bleibt unverändert.
-    """
+    ""
 
     if not validate_stream(url):
         print(f"{name}: Ungültige Adresse.")
@@ -127,7 +219,7 @@ def save_stream(channel, name, url):
     print(f"{name}: M3U8 erfolgreich aktualisiert.")
 
     return True
-
+"""
 
 def main():
 
