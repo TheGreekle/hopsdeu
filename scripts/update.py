@@ -94,7 +94,9 @@ def extract_playlist_info(url):
 def save_stream(channel, name, url):
     """
     Bei TS-Playlists:
-        Bisheriges Verhalten (siehe vorherige "def save_stream" weiter unten als Kommentarblock) beibehalten.
+        Bisheriges Verhalten beibehalten.
+        (Siehe vorherige "def save_stream" 
+         weiter unten als Kommentarblock.) 
 
     Bei verschachtelten M3U8-Playlists:
         Vollständigen Inhalt übernehmen und eigenständige
