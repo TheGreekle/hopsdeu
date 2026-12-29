@@ -152,7 +152,7 @@ def save_stream(channel, name, url):
                 else:
                     updated_lines.append(line)
                     
-                content = "\n".join(updated_lines)
+            content = "\n".join(updated_lines)
             """
             updated_lines = []
 
