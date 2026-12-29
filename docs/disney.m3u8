@@ -1,8 +1,4 @@
 #EXTM3U
 #EXT-X-VERSION:3
-#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="group_audio",NAME="audio_1",DEFAULT=YES,CHANNELS="2",URI="index_1.m3u8"
-#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="group_audio",NAME="audio_2",DEFAULT=NO,CHANNELS="2",URI="index_2.m3u8"
-#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="group_audio",NAME="audio_3",DEFAULT=NO,CHANNELS="2",URI="index_3.m3u8"
 #EXT-X-STREAM-INF:BANDWIDTH=164587,RESOLUTION=720x576,CODECS="avc1.42c01f,mp4a.40.2",AUDIO="group_audio"
 https://s1.hopslan.com/stream/16/index.m3u8
-
