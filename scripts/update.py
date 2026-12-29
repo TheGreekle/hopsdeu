@@ -122,7 +122,7 @@ def save_stream(channel, name, url):
         has_nested_m3u8 = any(
             urlparse(line.strip()).path.lower().endswith(".m3u8")
             for line in lines
-            if line.strip() #! and not line.strip().startswith("#")
+            if line.strip() and not line.strip().startswith("#")
         )
         """
         has_nested_m3u8 = any(
