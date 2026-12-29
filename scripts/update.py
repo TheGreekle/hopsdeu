@@ -144,7 +144,7 @@ def save_stream(channel, name, url):
                 
                 if (
                     stripped
-                    #! and not stripped.startswith("#")
+                    and stripped.startswith("#") #! "not" wurde nach "and" entfernt!
                     and urlparse(stripped).path.lower().endswith(".m3u8")
                 ):
                     updated_lines.append(url)
