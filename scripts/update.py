@@ -198,7 +198,6 @@ def save_stream(channel, name, url):
         print(f"{name}: Playlist konnte nicht geladen werden: {error}")
         return False
 
-
 """
 def save_stream(channel, name, url):
     ""
