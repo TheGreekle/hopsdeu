@@ -44,6 +44,10 @@ CHANNELS = {
         "name": "KabelEins",
         "source": "https://www.2ix2.com/kabel-1/",
     },
+    "rtlzweifun": {
+        "name": "RTLzwei",
+        "source": "https://www.2ix2.com/rtl2-live/",
+    },
     "tlc": {
         "name": "TLC",
         "source": "https://www.2ix2.com/tlc/",
