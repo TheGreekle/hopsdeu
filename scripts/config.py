@@ -48,6 +48,10 @@ CHANNELS = {
         "name": "TLC",
         "source": "https://www.2ix2.com/tlc/",
     },
+    "servus": {
+        "name": "ServusTV",
+        "source": "https://www.2ix2.com/servus-tv/",
+    },
 }
 
 
