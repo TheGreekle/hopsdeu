@@ -149,6 +149,11 @@ def save_stream(channel, name, url):
                     and urlparse(stripped).path.lower().endswith(".m3u8")
                 ):
                     updated_lines.append(url)
+
+                elif (
+                    stripped.startswith("#EXT-X-STREAM-INF")
+                ):
+                    updated_lines.append("#EXT-X-STREAM-INF:BANDWIDTH=1999000,AVERAGE-BANDWIDTH=1234567,RESOLUTION=960x576")
                 
                 else:
                     updated_lines.append(line)
